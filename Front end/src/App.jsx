@@ -1,15 +1,25 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Bell, BookOpen, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, FileText, GraduationCap, KeyRound, LayoutDashboard, LogOut, Megaphone, Menu, MessageSquareText, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, UserRound, X } from 'lucide-react';
 import { apiRequest, changePassword, restoreSession, setSessionExpiredHandler, signOut as apiSignOut } from './lib/api.js';
-import { isSupabaseConfigured } from './lib/realtime.js';
+import { isSupabaseConfigured } from './lib/config.js';
 import { initials, relativeTime, roleLabel } from './lib/format.js';
 import { brand } from './brand.js';
-import { BrandMark, ErrorBoundary, ErrorNotice, Modal } from './components/ui.jsx';
+import { BrandMark, ErrorBoundary, ErrorNotice, LoadingState, Modal } from './components/ui.jsx';
 import { AuthScreen, meetsPolicy, PasswordChangeScreen, PasswordField, PasswordStrength, passwordRule } from './features/AuthScreens.jsx';
 import { Announcements, Assignments, Dashboard, Learning, NotFound, Profile, Schedule } from './features/HomePages.jsx';
-import { AdminPage, ChatPage, ComplaintsPage, GradebookPage, MarksPage, QuizzesPage } from './features/WorkspacePages.jsx';
-import CourseDetailPage from './features/CourseDetailPage.jsx';
+
+// Route-level code splitting: workspace tools (and the Supabase realtime client used by
+// chat) load on first visit instead of in the initial bundle.
+const workspace = () => import('./features/WorkspacePages.jsx');
+const named = (name) => lazy(() => workspace().then((m) => ({ default: m[name] })));
+const AdminPage = named('AdminPage');
+const ChatPage = named('ChatPage');
+const ComplaintsPage = named('ComplaintsPage');
+const GradebookPage = named('GradebookPage');
+const MarksPage = named('MarksPage');
+const QuizzesPage = named('QuizzesPage');
+const CourseDetailPage = lazy(() => import('./features/CourseDetailPage.jsx'));
 
 const links = [
   { label: 'Overview', to: '/', icon: LayoutDashboard },
@@ -226,6 +236,7 @@ function App() {
       <div className="content-wrap">
         {loadError && <ErrorNotice error={loadError} onRetry={loadWorkspace} />}
         <ErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<LoadingState label="Loading page…" />}>
           <Routes>
             <Route path="/" element={<Dashboard {...pageProps} posts={posts} onAddCourse={() => openModal('course')} onSubmitted={refreshAfterSubmit} />} />
             <Route path="/learning" element={<Learning profile={profile} courses={courses} query={query} onAddCourse={() => openModal('course')} />} />
@@ -244,6 +255,7 @@ function App() {
             <Route path="/reset-password" element={<Navigate to="/profile" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </ErrorBoundary>
       </div>
       <footer className="footer"><span>© {new Date().getFullYear()} {brand.fullName}</span><span><i className="status-dot" /> Signed in as {roleLabel(profile.role).toLowerCase()}</span></footer>
