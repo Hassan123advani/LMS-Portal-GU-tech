@@ -10,11 +10,20 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="GU TECH Learning Management System — courses, assignments, quizzes, grades, schedules and announcements for students, teachers and administrators in one place." />
     <title>GU TECH — Learning, in motion</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GU TECH LMS" />
+    <meta property="og:title" content="GU TECH — Learning, in motion" />
+    <meta property="og:description" content="Courses, assignments, quizzes, grades, schedules and announcements for GU TECH students, teachers and administrators." />
+    <meta name="twitter:card" content="summary" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Fonts load without blocking first paint (display=swap; system fallback until ready). -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" /></noscript>
   </head>
   <body>
+    <noscript>GU TECH LMS needs JavaScript enabled to run.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
